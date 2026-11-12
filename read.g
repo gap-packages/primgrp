@@ -14,6 +14,7 @@
 ##
 ReadPackage( "primgrp", "lib/primitiv.grp" );
 ReadPackage( "primgrp", "lib/constructions.gi" );
+ReadPackage( "primgrp", "lib/classical.gi" );
 ReadPackage( "primgrp", "lib/primitiv.gi" );
 ReadPackage( "primgrp", "lib/identification.gi" );
 ReadPackage( "primgrp", "lib/selection.gi" );

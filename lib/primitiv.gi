@@ -122,6 +122,8 @@ local l,g,fac,mats,perms,v,t,filename,strm,r,dim,q,k,nr;
     g:= PGOnSubspacesGroup(l[9][2], l[9][3]);
   elif IsList(l[9]) and Length(l[9]) = 5 and l[9][1] = "PSL" then
     g:= PGPslExtendedGroup(l[9]);
+  elif IsList(l[9]) and Length(l[9]) = 3 and l[9][1] = "cl" then
+    g:= PGClassicalVarietyGroup(l[8], l[9][2], l[9][3]);
   elif Length(l[9]) = 2 and l[9][1] = "4c" then
     # product action: the socle width in field 8 gives k, and the degree
     # its k-th root gives m
