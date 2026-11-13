@@ -27,101 +27,228 @@
 
 #############################################################################
 ##
+#F  PRIMGRP_ClassicalPair( <cm>, <u>, <v> ) . . . . the form on two vectors
+#F  PRIMGRP_ClassicalNorm( <cm>, <v> )
+#F  PRIMGRP_ClassicalPerp( <cm>, <W> )
+#F  PRIMGRP_ClassicalFind( <cm>, <B>, <test> )
+#F  PRIMGRP_ClassicalIsotropic( <cm>, <k> )
+##
+##  The form, linear in <u>: u J v^q for the unitary module, u J v^T for the
+##  symplectic one, and for the orthogonal one the polarisation
+##  Q(u+v) - Q(u) - Q(v) of its quadratic form Q.  The norm of <v> is
+##  h(v,v), or Q(v), and zero for the symplectic module.  The perpendicular
+##  space of the rows <W> is returned as a basis.
+##
+##  PRIMGRP_ClassicalFind returns a nonzero vector in the span of the rows
+##  <B> that passes <test>.  It draws them from a random source of its own,
+##  seeded the same way each time, and leaves GAP's global random state
+##  alone.  Which vector it finds changes neither the points nor the cosets
+##  they name.  PRIMGRP_ClassicalIsotropic grows a totally isotropic
+##  k-space one vector at a time, each in the perpendicular space of the
+##  last.
+##
+BindGlobal("PRIMGRP_ClassicalPair",function(cm,u,v)
+  return u*cm.gram*List(v,cm.conj);
+end);
+
+BindGlobal("PRIMGRP_ClassicalNorm",function(cm,v)
+  if cm.kind = "orthogonal" then
+    return v*cm.form*v;
+  elif cm.kind = "unitary" then
+    return PRIMGRP_ClassicalPair(cm,v,v);
+  fi;
+  return Zero(cm.F);
+end);
+
+BindGlobal("PRIMGRP_ClassicalPerp",function(cm,W)
+  if W = [] then
+    return IdentityMat(cm.d,cm.F);
+  fi;
+  return NullspaceMat(TransposedMat(List(W,w->cm.gram*List(w,cm.conj))));
+end);
+
+BindGlobal("PRIMGRP_ClassicalFind",function(cm,B,test)
+  local i,v;
+  for i in [1..10000] do
+    v:=List(B,b->Random(cm.rs,cm.F))*B;
+    if not IsZero(v) and test(v) then
+      return v;
+    fi;
+  od;
+  Error("PRIMGRP_ClassicalFind: no such vector in 10000 tries");
+end);
+
+BindGlobal("PRIMGRP_ClassicalIsotropic",function(cm,k)
+  local W;
+  if cm.kind = "linear" then
+    return IdentityMat(cm.d,cm.F){[1..k]};
+  fi;
+  W:=[];
+  while Length(W) < k do
+    Add(W,PRIMGRP_ClassicalFind(cm,PRIMGRP_ClassicalPerp(cm,W),
+          v->IsZero(PRIMGRP_ClassicalNorm(cm,v))
+             and RankMat(Concatenation(W,[v])) > Length(W)));
+  od;
+  return W;
+end);
+
+##  x is a nonzero square in GF(q), q odd
+BindGlobal("PRIMGRP_IsSquare",function(x,q)
+  return not IsZero(x) and IsOne(x^((q-1)/2));
+end);
+
+#############################################################################
+##
+#F  PRIMGRP_ClassicalDelta( <cm> ) . . . . . . the diagonal automorphism delta
+##
+##  In GU, the reflection x -> x + (l-1) h(x,v)/h(v,v) v in a nonisotropic v,
+##  of determinant l = z^(1-q).  For Sp, the map multiplying a maximal totally
+##  isotropic L by z and fixing a complement L' of the same kind; L' is grown
+##  in the perpendicular space U^perp of its part U so far, outside
+##  (L meet U^perp) + U, which keeps it totally isotropic and disjoint from L.
+##  In SO(2n+1,q), the product of the reflections in a u with Q(u) a square
+##  and a w with Q(w) not, whose spinor norm Q(u)Q(w) is not a square.
+##
+##  Whatever the form, the result is checked to be a similitude of it.
+##
+BindGlobal("PRIMGRP_ClassicalDelta",function(cm)
+  local d,F,one,z,v,l,col,delta,L,U,P,S,u,w,refl,X,mu,i;
+  d:=cm.d;
+  F:=cm.F;
+  one:=One(F);
+  z:=cm.z;
+
+  if cm.kind = "linear" then
+    delta:=IdentityMat(d,F);
+    delta[1][1]:=z;
+    return delta;
+
+  elif cm.kind = "unitary" then
+    v:=PRIMGRP_ClassicalFind(cm,IdentityMat(d,F),
+         v->not IsZero(PRIMGRP_ClassicalNorm(cm,v)));
+    l:=z^(1-cm.q);
+    col:=cm.gram*List(v,cm.conj);
+    delta:=IdentityMat(d,F)
+           +(l-1)/PRIMGRP_ClassicalNorm(cm,v)*TransposedMat([col])*[v];
+
+  elif cm.kind = "symplectic" then
+    L:=PRIMGRP_ClassicalIsotropic(cm,d/2);
+    U:=[];
+    while Length(U) < d/2 do
+      P:=PRIMGRP_ClassicalPerp(cm,U);
+      S:=Concatenation(SumIntersectionMat(L,P)[2],U);
+      Add(U,First(P,x->RankMat(Concatenation(S,[x])) > Length(S)));
+    od;
+    P:=Concatenation(L,U);
+    delta:=P^-1*DiagonalMat(Concatenation(List(L,x->z),List(U,x->one)))*P;
+
+  else
+    refl:=function(u)
+      return IdentityMat(d,F)
+             -TransposedMat([cm.gram*u])*[u]/PRIMGRP_ClassicalNorm(cm,u);
+    end;
+    u:=PRIMGRP_ClassicalFind(cm,IdentityMat(d,F),
+         v->PRIMGRP_IsSquare(PRIMGRP_ClassicalNorm(cm,v),cm.Q));
+    w:=PRIMGRP_ClassicalFind(cm,IdentityMat(d,F),
+         v->not IsZero(PRIMGRP_ClassicalNorm(cm,v))
+            and not PRIMGRP_IsSquare(PRIMGRP_ClassicalNorm(cm,v),cm.Q));
+    delta:=refl(u)*refl(w);
+  fi;
+
+  X:=delta*cm.gram*TransposedMat(List(delta,r->List(r,cm.conj)));
+  i:=PositionNonZero(cm.gram[1]);
+  mu:=X[1][i]/cm.gram[1][i];
+  if X <> mu*cm.gram then
+    Error("PRIMGRP_ClassicalDelta: not a similitude of the form");
+  fi;
+  return delta;
+end);
+
+#############################################################################
+##
 #F  PRIMGRP_ClassicalModule( <socle> ) . . . . the natural module of a socle
+#F  PRIMGRP_ClassicalModuleOf( <kind>, <M>, <q> )
 ##
 ##  <socle> is a socle type as field 8 stores it, such as ["2A",[3,8],1].
-##  Return the quasisimple matrix group whose image is that socle, its form,
-##  and a diagonal automorphism delta, as a record.
+##  Return a record describing the quasisimple matrix group <M> whose image is
+##  that socle: its generators, its form, and a diagonal automorphism delta.
 ##
-##  GAP gives SU, Sp and Omega(0,d,q) antidiagonal forms, so that e_1, ..., e_k
-##  span a totally isotropic space for k <= d/2; the quadratic form of
-##  Omega(0,2n+1,q) is x_1 x_d + ... + x_n x_(n+2) + c x_(n+1)^2 with c a
-##  square.  The seeds below rely on that, so it is checked; a change in GAP
-##  fails here rather than building a different group.
-##
-##  delta is diag(z,1,...,1) for the L series, diag(z,1,...,1,z^-q) in GU,
-##  the similitude diag(z,...,z,1,...,1) of multiplier z for Sp, and
-##  diag(z,1,...,1,z^-1) in SO(2n+1,q), whose spinor norm is the nonsquare z.
-##  Here z is the primitive root of the field of the module.
+##  Nothing is assumed about the shape of GAP's form.  The seeds and delta are
+##  read off it, and delta is named by an invariant rather than a matrix: for
+##  the L series diag(z,1,...,1), in GU any element of determinant z^(1-q),
+##  for Sp a similitude of multiplier z, in SO(2n+1,q) an element of spinor
+##  norm z.  Here z is the primitive root of the field of the module.  The one
+##  requirement is that the form has its entries in the prime field, so that
+##  x -> x^p on the coordinates preserves it.
 ##
 ##  For even q, Omega(2n+1,q) is Sp(2n,q) acting on the quotient by the
 ##  radical, and its singular subspaces are the totally isotropic ones there,
 ##  so type B in even characteristic is built from Sp.
 ##
+BindGlobal("PRIMGRP_ClassicalModuleOf",function(kind,M,q)
+  local F,cm,r;
+  if kind = "unitary" then
+    F:=GF(q^2);
+  else
+    F:=GF(q);
+  fi;
+  cm:=rec(kind:=kind, d:=DimensionOfMatrixGroup(M), F:=F, Q:=Size(F),
+          q:=q, p:=Characteristic(F), f:=DegreeOverPrimeField(F),
+          z:=PrimitiveRoot(F), gens:=GeneratorsOfGroup(M), conj:=IdFunc,
+          rs:=RandomSource(IsMersenneTwister,1), frobdelta:=0);
+
+  if kind = "unitary" then
+    cm.form:=InvariantSesquilinearForm(M).matrix;
+    cm.gram:=cm.form;
+    cm.conj:=x->x^q;
+  elif kind = "symplectic" then
+    cm.form:=InvariantBilinearForm(M).matrix;
+    cm.gram:=cm.form;
+  elif kind = "orthogonal" then
+    cm.form:=InvariantQuadraticForm(M).matrix;
+    cm.gram:=cm.form+TransposedMat(cm.form);
+  fi;
+
+  if kind <> "linear" then
+    if not ForAll(Flat(cm.form),x->x^cm.p = x) then
+      Error("PRIMGRP_ClassicalModuleOf: the form of ",M,
+            " has entries outside the prime field");
+    fi;
+    # For a Hermitian form with prime field entries, x -> x^p on the
+    # coordinates lies in one of two classes modulo the inner and diagonal
+    # automorphisms, which differ by an odd power of delta.  For even d and
+    # odd p the determinant of the form modulo squares in GF(p) tells them
+    # apart; for odd d a scalar multiple of the form joins them, and for p = 2
+    # every phi delta^i is conjugate to phi.  The entries name the class of
+    # an antidiagonal form, of determinant (-1)^(d(d-1)/2); for the other,
+    # phi is taken times delta.
+    if kind = "unitary" and cm.d mod 2 = 0 and cm.p mod 2 = 1 then
+      r:=DeterminantMat(cm.form)*(-1)^(cm.d*(cm.d-1)/2);
+      if not PRIMGRP_IsSquare(r,cm.p) then
+        cm.frobdelta:=1;
+      fi;
+    fi;
+  fi;
+
+  cm.delta:=ImmutableMatrix(F,PRIMGRP_ClassicalDelta(cm));
+  return cm;
+end);
+
 BindGlobal("PRIMGRP_ClassicalModule",function(socle)
-  local ser,n,q,d,Q,F,z,one,M,form,anti,delta,kind,i;
+  local ser,n,q;
   ser:=socle[1];
   n:=socle[2][1];
   q:=socle[2][2];
-
   if ser = "L" then
-    kind:="linear";
-    d:=n;
-    Q:=q;
-    M:=SL(d,q);
+    return PRIMGRP_ClassicalModuleOf("linear",SL(n,q),q);
   elif ser = "2A" then
-    kind:="unitary";
-    d:=n+1;
-    Q:=q^2;
-    M:=SU(d,q);
+    return PRIMGRP_ClassicalModuleOf("unitary",SU(n+1,q),q);
   elif ser = "C" or (ser = "B" and q mod 2 = 0) then
-    kind:="symplectic";
-    d:=2*n;
-    Q:=q;
-    M:=Sp(d,q);
+    return PRIMGRP_ClassicalModuleOf("symplectic",Sp(2*n,q),q);
   elif ser = "B" then
-    kind:="orthogonal";
-    d:=2*n+1;
-    Q:=q;
-    M:=Omega(0,d,q);
-  else
-    Error("no classical module for socle series ",ser);
+    return PRIMGRP_ClassicalModuleOf("orthogonal",Omega(0,2*n+1,q),q);
   fi;
-
-  F:=GF(Q);
-  z:=PrimitiveRoot(F);
-  one:=One(F);
-  anti:=NullMat(d,d,F);
-  delta:=IdentityMat(d,F);
-  if kind = "linear" then
-    form:=fail;
-    delta[1][1]:=z;
-  elif kind = "unitary" then
-    form:=InvariantSesquilinearForm(M).matrix;
-    for i in [1..d] do
-      anti[i][d+1-i]:=one;
-    od;
-    delta[1][1]:=z;
-    delta[d][d]:=z^-q;
-  elif kind = "symplectic" then
-    form:=InvariantBilinearForm(M).matrix;
-    for i in [1..n] do
-      anti[i][d+1-i]:=one;
-      anti[d+1-i][i]:=-one;
-      delta[i][i]:=z;
-    od;
-  else
-    form:=InvariantQuadraticForm(M).matrix;
-    for i in [1..n] do
-      anti[i][d+1-i]:=one;
-    od;
-    # GAP takes 1/4 here; any nonzero square leaves the seeds' types alone
-    anti[n+1][n+1]:=form[n+1][n+1];
-    if IsZero(anti[n+1][n+1]) or LogFFE(anti[n+1][n+1],z) mod 2 <> 0 then
-      Error("PRIMGRP_ClassicalModule: the form of ",ser,"(",n,",",q,
-            ") has no square coefficient at x_",n+1,"^2");
-    fi;
-    delta[1][1]:=z;
-    delta[d][d]:=z^-1;
-  fi;
-  if form <> fail and form <> anti then
-    Error("PRIMGRP_ClassicalModule: GAP's form for ",ser,"(",n,",",q,
-          ") is not the antidiagonal one this construction assumes");
-  fi;
-
-  return rec(kind:=kind, d:=d, F:=F, Q:=Q, p:=Characteristic(F),
-             f:=DegreeOverPrimeField(F), z:=z, form:=form,
-             gens:=GeneratorsOfGroup(M), delta:=ImmutableMatrix(F,delta));
+  Error("no classical module for socle series ",ser);
 end);
 
 #############################################################################
@@ -183,18 +310,18 @@ end);
 ##  the matrix gamma that takes a k-space to its annihilator under the standard
 ##  dot product.  That is the graph automorphism, g -> g^-T on the group.
 ##
-##  For Omega(2n+1,q) and its form x_1 x_d + ... + x_n x_(n+2) + c x_(n+1)^2,
-##  the perpendicular space of e_(n+1) is the sum of n hyperbolic planes,
-##  of type O^+; that of e_1 + z e_d contains e_1 - z e_d and e_(n+1), on which
-##  the form -z a^2 + c b^2 is anisotropic for c a square, so it is of type O^-.
+##  The perpendicular space of a nonsingular v in an orthogonal space of
+##  dimension 2n+1 has discriminant disc(B)/B(v,v) modulo squares, B the
+##  polarisation, and it is of type O^+ exactly if that is (-1)^n modulo
+##  squares, as for n hyperbolic planes.  Since B(v,v) = 2Q(v), the type is
+##  + exactly if (-1)^n disc(B) 2Q(v) is a square.
 ##
 BindGlobal("PRIMGRP_ClassicalVariety",function(cm,variety)
-  local d,n,F,one,k,rep,seed,gamma,sets,I,J,val;
+  local d,n,F,one,k,rep,seed,gamma,sets,I,J,W,D,e;
   d:=cm.d;
   F:=cm.F;
   one:=One(F);
   gamma:=fail;
-  val:=one;
 
   if variety[1] = "spaces" then
     k:=variety[2];
@@ -202,8 +329,8 @@ BindGlobal("PRIMGRP_ClassicalVariety",function(cm,variety)
       Error("PRIMGRP_ClassicalVariety: no ",k,"-spaces in dimension ",d);
     fi;
     rep:=g->PRIMGRP_ExteriorPower(g,k);
-    seed:=ListWithIdenticalEntries(Binomial(d,k),Zero(F));
-    seed[1]:=one;
+    W:=PRIMGRP_ClassicalIsotropic(cm,k);
+    seed:=List(Combinations([1..d],k),I->DeterminantMat(W{[1..k]}{I}));
     # in dimension 2 the annihilator map is inner, g^-T being a conjugate of g
     if cm.kind = "linear" and 2*k = d and k > 1 then
       sets:=Combinations([1..d],k);
@@ -217,27 +344,21 @@ BindGlobal("PRIMGRP_ClassicalVariety",function(cm,variety)
 
   elif variety[1] = "nondegenerate" and variety[2] = 1
        and cm.kind = "unitary" and Length(variety) = 2 then
-    # e_1 + z e_d has norm z + z^q, which is not zero
     rep:=IdFunc;
-    seed:=ListWithIdenticalEntries(d,Zero(F));
-    seed[1]:=one;
-    seed[d]:=cm.z;
-    val:=seed*cm.form*List(seed,x->x^RootInt(cm.Q,2));
+    seed:=PRIMGRP_ClassicalFind(cm,IdentityMat(d,F),
+            v->not IsZero(PRIMGRP_ClassicalNorm(cm,v)));
 
   elif variety[1] = "nondegenerate" and variety[2] = 1
-       and cm.kind = "orthogonal" and Length(variety) = 3 then
+       and cm.kind = "orthogonal" and Length(variety) = 3
+       and variety[3] in [1,-1] then
     rep:=IdFunc;
     n:=(d-1)/2;
-    seed:=ListWithIdenticalEntries(d,Zero(F));
-    if variety[3] = 1 then
-      seed[n+1]:=one;
-    elif variety[3] = -1 then
-      seed[1]:=one;
-      seed[d]:=cm.z;
-    else
-      Error("PRIMGRP_ClassicalVariety: the type of a space is +1 or -1");
-    fi;
-    val:=seed*cm.form*seed;
+    D:=DeterminantMat(cm.gram);
+    e:=variety[3];
+    seed:=PRIMGRP_ClassicalFind(cm,IdentityMat(d,F),
+            v->not IsZero(PRIMGRP_ClassicalNorm(cm,v))
+               and PRIMGRP_IsSquare((-1)^n*D*2*PRIMGRP_ClassicalNorm(cm,v),
+                                    cm.Q) = (e = 1));
 
   elif variety[1] = "quadratics" and cm.kind = "linear" and d = 2 then
     # x^2 + b xy + c y^2 with t^2 + b t + c the minimal polynomial of a
@@ -251,15 +372,13 @@ BindGlobal("PRIMGRP_ClassicalVariety",function(cm,variety)
           cm.kind," module of dimension ",d);
   fi;
 
-  if IsZero(val) then
-    Error("PRIMGRP_ClassicalVariety: the seed of ",variety," is singular");
-  fi;
   return rec(rep:=rep, seed:=ImmutableVector(F,seed), gamma:=gamma);
 end);
 
 #############################################################################
 ##
 #F  PRIMGRP_ClassicalAction( <socle>, <variety> ) . . . . the socle, on points
+#F  PRIMGRP_ClassicalActionOn( <cm>, <variety> )
 ##
 ##  The points: the orbit of the seed under the socle, as sorted normed
 ##  vectors, with their integer keys from NumberFFVector, which numbers the
@@ -270,19 +389,12 @@ end);
 ##  point under every generator is then known, so the socle's generators come
 ##  for free.
 ##
-##  The last result is kept: the siblings of a degree share their points.
+##  PRIMGRP_ClassicalAction keeps its last result: the siblings of a degree
+##  share their points.
 ##
-BindGlobal("PRIMGRP_ClassicalLast", rec(key:=fail));
-
-BindGlobal("PRIMGRP_ClassicalAction",function(socle,variety)
-  local key,cm,var,F,Q,mats,rows,keys,known,imgs,first,last,front,
+BindGlobal("PRIMGRP_ClassicalActionOn",function(cm,variety)
+  local var,F,Q,mats,rows,keys,known,imgs,first,last,front,
         i,v,k,n,pos,pts,gens,L,g,r;
-  key:=[socle,variety];
-  if PRIMGRP_ClassicalLast.key = key then
-    return PRIMGRP_ClassicalLast.action;
-  fi;
-
-  cm:=PRIMGRP_ClassicalModule(socle);
   var:=PRIMGRP_ClassicalVariety(cm,variety);
   F:=cm.F;
   Q:=cm.Q;
@@ -329,13 +441,25 @@ BindGlobal("PRIMGRP_ClassicalAction",function(socle,variety)
 
   r:=rec(cm:=cm, n:=n, keys:=known, pts:=ImmutableMatrix(F,pts),
          socle:=gens, delta:=ImmutableMatrix(F,var.rep(cm.delta)),
-         gamma:=var.gamma, frob:=fail, auts:=[]);
+         gamma:=var.gamma, frob:=fail, auts:=[], deltaperm:=fail,
+         phiperm:=fail, gammaperm:=fail);
   if r.gamma <> fail then
     r.gamma:=ImmutableMatrix(F,r.gamma);
   fi;
-  PRIMGRP_ClassicalLast.key:=key;
-  PRIMGRP_ClassicalLast.action:=r;
   return r;
+end);
+
+BindGlobal("PRIMGRP_ClassicalLast", rec(key:=fail));
+
+BindGlobal("PRIMGRP_ClassicalAction",function(socle,variety)
+  local key;
+  key:=[socle,variety];
+  if PRIMGRP_ClassicalLast.key <> key then
+    PRIMGRP_ClassicalLast.action:=
+      PRIMGRP_ClassicalActionOn(PRIMGRP_ClassicalModule(socle),variety);
+    PRIMGRP_ClassicalLast.key:=key;
+  fi;
+  return PRIMGRP_ClassicalLast.action;
 end);
 
 #############################################################################
@@ -402,40 +526,33 @@ end);
 #F  PRIMGRP_ClassicalAutomorphism( <act>, <aut> ) . . . . an outer automorphism
 ##
 ##  The permutation of the points of <act> induced by delta^i phi^j gamma^k,
-##  for <aut> = [i,j] or [i,j,k]: first delta^i, then the field automorphism
-##  phi: x -> x^p on the coordinates j times, then the graph automorphism
-##  gamma^k.  Since (v delta^i)^phi^j = v^phi^j (delta^i)^phi^j, that is
-##  phi^j on the points followed by the matrix (delta^i)^phi^j gamma^k.
-##
-##  phi preserves each variety because GAP's forms have their entries in the
-##  prime field; delta and gamma because they are similitudes, or because they
-##  carry k-spaces to k-spaces.
-##
-##  The siblings of a degree mostly differ in the automorphisms, so each
-##  permutation is kept with the points.
+##  for <aut> = [i,j] or [i,j,k]: first delta^i, then phi^j, then gamma^k.
+##  phi is x -> x^p on the coordinates, times delta where
+##  PRIMGRP_ClassicalModuleOf finds the form in the other class.  delta, phi
+##  and gamma are each computed once on the points, and so is each product:
+##  the siblings of a degree mostly differ in the automorphisms.
 ##
 BindGlobal("PRIMGRP_ClassicalAutomorphism",function(act,aut)
-  local cm,i,e,M,perm;
+  local i,perm;
   i:=PositionProperty(act.auts,x->x[1] = aut);
   if i <> fail then
     return act.auts[i][2];
   fi;
-  cm:=act.cm;
-  e:=aut[2] mod cm.f;
-  M:=act.delta^aut[1];
-  if e <> 0 then
-    M:=ImmutableMatrix(cm.F,List(M,r->List(r,x->x^(cm.p^e))));
+  if act.deltaperm = fail then
+    act.deltaperm:=PRIMGRP_ClassicalMatrixPerm(act,act.delta);
+    act.phiperm:=PRIMGRP_ClassicalFrobenius(act)
+                 *act.deltaperm^act.cm.frobdelta;
   fi;
+
+  perm:=act.deltaperm^aut[1]*act.phiperm^aut[2];
   if Length(aut) > 2 and aut[3] mod 2 = 1 then
     if act.gamma = fail then
       Error("PRIMGRP_ClassicalAutomorphism: no graph automorphism here");
     fi;
-    M:=M*act.gamma;
-  fi;
-
-  perm:=PRIMGRP_ClassicalFrobenius(act)^e;
-  if not IsOne(M) then
-    perm:=perm*PRIMGRP_ClassicalMatrixPerm(act,M);
+    if act.gammaperm = fail then
+      act.gammaperm:=PRIMGRP_ClassicalMatrixPerm(act,act.gamma);
+    fi;
+    perm:=perm*act.gammaperm;
   fi;
   Add(act.auts,[Immutable(aut),perm]);
   return perm;
