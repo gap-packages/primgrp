@@ -1,6 +1,6 @@
 # CHANGES to the 'primgrp' GAP package
 
-## Unreleased
+## 5.0.0 (2026-12-10)
 
   - Ship the primitive groups of degree 4096 to 8191 with the package, so
     they need no separate download; `PrimitiveGroupsAvailable` now returns
@@ -26,6 +26,10 @@
     order it now takes from a pcgs instead of Schreier-Sims
   - Speed up `AllPrimitiveGroups` and friends by deriving a degree
     restriction from every `Size` and `Order` argument
+  - Refuse invalid arguments to `PrimitiveGroup`, `NrPrimitiveGroups`,
+    `PrimitiveIdentification` and the selection functions with an error
+    naming the argument; before, most such calls failed inside a list
+    access, and `AllPrimitiveGroups` returned `[]` for a string as degree
   - Fix `AllPrimitiveGroups` and friends to honour every `NrMovedPoints`
     argument, not just the first one
   - Fix `ShallowCopy` and `List` for `PrimitiveGroupsIterator`
@@ -33,6 +37,7 @@
   - Fix 29 socle types recorded with a rank one too high
   - Fix the corrupted name of PrimitiveGroup(625,657)
   - Fix socle type series for unitary groups
+  - Minor janitorial changes
   - **Breaking:** remove the irreducible solvable matrix groups, i.e. the
     functions `IrreducibleSolvableGroup`, `IrreducibleSolvableGroupMS`,
     `NumberIrreducibleSolvableGroups` (and its synonym
