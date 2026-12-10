@@ -2,53 +2,16 @@
 
 ## 5.0.0 (2026-12-10)
 
-  - Ship the primitive groups of degree 4096 to 8191 with the package, so
-    they need no separate download; `PrimitiveGroupsAvailable` now returns
-    `true` for every degree below 8192
-  - For degree 4096 to 8191, `PrimitiveGroup(n, nr)` may return a conjugate
-    in the symmetric group of the group with that number in the separately
-    distributed data set; the numbering is unchanged, and 8869 groups that
-    had no name now have one
-  - For 1444 groups of degree below 4096, `PrimitiveGroup(n, nr)` returns
-    other generators than in 4.0.3; the numbering is unchanged.  729 of
-    them generate the same group as before, the other 715 a conjugate of
-    it in the symmetric group.  Affected are the groups now stored in
-    compact form: product actions, actions on k-subsets and k-subspaces,
-    and projective groups on points.  Code and tests that rely on
-    particular generators or points, as for PrimitiveGroup(36,16), need
-    adjusting
-  - Add Max Horn as a maintainer
-  - Many improvements made in the manual
-  - Add `IsAlmostSimpleGroup` to the properties for which
-    `AllPrimitiveGroups` and `OnePrimitiveGroup` need not compute the values
-  - Speed up `PrimitiveIdentification` for Alt(n) and Sym(n), which it now
-    recognises before testing primitivity, and for solvable groups, whose
-    order it now takes from a pcgs instead of Schreier-Sims
-  - Speed up `AllPrimitiveGroups` and friends by deriving a degree
-    restriction from every `Size` and `Order` argument
-  - Refuse invalid arguments to `PrimitiveGroup`, `NrPrimitiveGroups`,
-    `PrimitiveIdentification` and the selection functions with an error
-    naming the argument; before, most such calls failed inside a list
-    access, and `AllPrimitiveGroups` returned `[]` for a string as degree
-  - Fix `AllPrimitiveGroups` and friends to honour every `NrMovedPoints`
-    argument, not just the first one
-  - Fix `ShallowCopy` and `List` for `PrimitiveGroupsIterator`
-  - Fix the dimension in the names of PrimitiveGroup(1057,1) and (1057,2)
-  - Fix 29 socle types recorded with a rank one too high
-  - Fix the corrupted name of PrimitiveGroup(625,657)
-  - Fix socle type series for unitary groups
-  - Minor janitorial changes
-  - **Breaking:** remove the irreducible solvable matrix groups, i.e. the
-    functions `IrreducibleSolvableGroup`, `IrreducibleSolvableGroupMS`,
+### Breaking changes
+
+  - Remove the irreducible solvable matrix groups, i.e. the functions
+    `IrreducibleSolvableGroup`, `IrreducibleSolvableGroupMS`,
     `NumberIrreducibleSolvableGroups` (and its synonym
     `NrIrreducibleSolvableGroups`), `AllIrreducibleSolvableGroups`,
     `OneIrreducibleSolvableGroup`, the variable
     `PrimitiveIndexIrreducibleSolvableGroup`, and the declarations of
     `MinimalBlockDimension`, `IsPrimitiveMatrixGroup`,
     `IsLinearlyPrimitive` and `DegreeOfMatrixGroup`.
-    Hence require GAP 4.16.1: earlier releases ship `irredsol` 1.4.4 or
-    older, which relies on primgrp to declare `MinimalBlockDimension` and
-    `IsLinearlyPrimitive` and fails to load without them.
     The `irredsol` package covers the same groups over a wider range of
     dimensions and fields; use it instead:
 
@@ -71,6 +34,58 @@
     Access by index does **not** carry over: `irredsol` numbers the groups
     in `GL(n,q)` by trace field and splitting field degree `d`, so a given
     `k` denotes a different group there and raises no error.
+
+  - Require GAP 4.16.1: earlier releases ship `irredsol` 1.4.4 or older,
+    which relies on primgrp to declare `MinimalBlockDimension` and
+    `IsLinearlyPrimitive` and fails to load without them
+  - For 1444 groups of degree below 4096, `PrimitiveGroup(n, nr)` returns
+    other generators than in 4.0.3; the numbering is unchanged.  729 of
+    them generate the same group as before, the other 715 a conjugate of
+    it in the symmetric group.  Affected are the groups now stored in
+    compact form: product actions, actions on k-subsets and k-subspaces,
+    and projective groups on points.  Code and tests that rely on
+    particular generators or points, as for PrimitiveGroup(36,16), need
+    adjusting
+  - For degree 4096 to 8191, `PrimitiveGroup(n, nr)` may return a conjugate
+    in the symmetric group of the group with that number in the separately
+    distributed data set; the numbering is unchanged, and 8869 groups that
+    had no name now have one
+
+### New features
+
+  - Ship the primitive groups of degree 4096 to 8191 with the package, so
+    they need no separate download; `PrimitiveGroupsAvailable` now returns
+    `true` for every degree below 8192
+
+### Improvements
+
+  - Speed up `PrimitiveIdentification` for Alt(n) and Sym(n), which it now
+    recognises before testing primitivity, and for solvable groups, whose
+    order it now takes from a pcgs instead of Schreier-Sims
+  - Speed up `AllPrimitiveGroups` and friends by deriving a degree
+    restriction from every `Size` and `Order` argument
+  - Add `IsAlmostSimpleGroup` to the properties for which
+    `AllPrimitiveGroups` and `OnePrimitiveGroup` need not compute the values
+  - Refuse invalid arguments to `PrimitiveGroup`, `NrPrimitiveGroups`,
+    `PrimitiveIdentification` and the selection functions with an error
+    naming the argument; before, most such calls failed inside a list
+    access, and `AllPrimitiveGroups` returned `[]` for a string as degree
+  - Many improvements made in the manual
+
+### Bug fixes
+
+  - Fix `AllPrimitiveGroups` and friends to honour every `NrMovedPoints`
+    argument, not just the first one
+  - Fix `ShallowCopy` and `List` for `PrimitiveGroupsIterator`
+  - Fix the dimension in the names of PrimitiveGroup(1057,1) and (1057,2)
+  - Fix 29 socle types recorded with a rank one too high
+  - Fix the corrupted name of PrimitiveGroup(625,657)
+  - Fix socle type series for unitary groups
+
+### Other
+
+  - Add Max Horn as a maintainer
+  - Minor janitorial changes
 
 ## 4.0.3 (2026-07-28)
 
