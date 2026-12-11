@@ -15,7 +15,7 @@ gap> List([[4096,1],[4913,1],[5616,1]],
 >         p -> Size(Group(GeneratorsOfGroup(PrimitiveGroup(p[1],p[2])))));
 [ 53248, 58956, 31539456 ]
 gap> PRIMGrp(8191,48){[2,7]};
-[ 67084290, "AGL(1, 8191)" ]
+[ 67084290, "AGL(1,8191)" ]
 
 # Entries written as descriptions: a product action from its wreath elements,
 # the L series on points, PSL(2,4096) extended by the 6th power of the

@@ -3,32 +3,32 @@ gap> START_TEST("bugfix.tst");
 # Use consistent names for the Tits group and for the Ree group containing it.
 # See <https://github.com/gap-packages/primgrp/issues/17>
 gap> G := PrimitiveGroup(1600, 20);
-2F(4, 2)'
+2F(4,2)'
 gap> IsomorphismTypeInfoFiniteSimpleGroup(G);
 rec( name := "2F(4,2)' = Ree(2)' = Tits", parameter := 2, series := "2F", 
   shortname := "2F4(2)'" )
 
 #
 gap> G := PrimitiveGroup(1755, 1);
-2F(4, 2)'
+2F(4,2)'
 gap> IsomorphismTypeInfoFiniteSimpleGroup(G);
 rec( name := "2F(4,2)' = Ree(2)' = Tits", parameter := 2, series := "2F", 
   shortname := "2F4(2)'" )
 
 #
 gap> G := PrimitiveGroup(1755, 2);
-2F(4, 2)
+2F(4,2)
 
 #
 gap> G := PrimitiveGroup(2304, 9);
-2F(4, 2)'
+2F(4,2)'
 gap> IsomorphismTypeInfoFiniteSimpleGroup(G);
 rec( name := "2F(4,2)' = Ree(2)' = Tits", parameter := 2, series := "2F", 
   shortname := "2F4(2)'" )
 
 #
 gap> G := PrimitiveGroup(2304, 10);
-2F(4, 2)
+2F(4,2)
 
 #
 gap> G := PrimitiveGroup(625,672);
@@ -36,23 +36,23 @@ gap> G := PrimitiveGroup(625,672);
 
 # Fix of the bug reported by Ali Reza Rahimipour on 12 June 2020
 gap> G := PrimitiveGroup(1600,17);
-PSU(3, 4)
+PSU(3,4)
 gap> G := PrimitiveGroup(1600,18);
-PSU(3, 4):2
+PSU(3,4):2
 gap> G := PrimitiveGroup(1600,19);
-PSU(3, 4):4
+PSU(3,4):4
 
 # not really a bug, but: ensure consisting naming for O+(8,2) and friends;
 # PrimitiveGroup(960,7) used to have the name "OPlus(8, 2)"
 gap> degs := [ 119, 120, 135, 136, 765, 960, 1071, 1120, 1575, 1632 ];;
 gap> AllPrimitiveGroups(NrMovedPoints, degs, Size, Size(SO(+1,8,2)));
-[ PSO+(8, 2), PSO+(8, 2), PSO+(8, 2), POmega+(8, 2):2, POmega+(8, 2):2 ]
+[ PSO+(8,2), PSO+(8,2), PSO+(8,2), POmega+(8,2):2, POmega+(8,2):2 ]
 gap> AllPrimitiveGroups(NrMovedPoints, degs, Size, Size(SO(+1,8,2))/2);
-[ O+(8, 2), O+(8, 2), O+(8, 2), POmega+(8, 2), POmega+(8, 2) ]
+[ O+(8,2), O+(8,2), O+(8,2), POmega+(8,2), POmega+(8,2) ]
 gap> AllPrimitiveGroups(NrMovedPoints, degs, Size, Size(SO(-1,8,2)));
-[ PSO-(8, 2), PSO-(8, 2), PSO-(8, 2), PSO-(8,2), POmega-(8, 2):2 ]
+[ PSO-(8,2), PSO-(8,2), PSO-(8,2), PSO-(8,2), POmega-(8,2):2 ]
 gap> AllPrimitiveGroups(NrMovedPoints, degs, Size, Size(SO(-1,8,2))/2);
-[ O-(8, 2), O-(8, 2), O-(8, 2), POmega-(8, 2), POmega-(8, 2) ]
+[ O-(8,2), O-(8,2), O-(8,2), POmega-(8,2), POmega-(8,2) ]
 
 # Fix an error in the name reported by Andries Brouwer
 gap> G := PrimitiveGroup(81,103);
@@ -75,7 +75,7 @@ gap> G := PrimitiveGroup(289,35);
 # subgroup really is the central product of C4 with the extraspecial group
 # 2^(1+4), for which ATLAS notation is the circle.
 gap> Name(PrimitiveGroup(625,657));
-"5^4:(4 \\circ 2^(1+4)).Sp(4, 2)"
+"5^4:(4 \\circ 2^(1+4)).Sp(4,2)"
 gap> ForAny([2..4095], d -> ForAny([1..NrPrimitiveGroups(d)],
 >            i -> ForAny(PRIMGrp(d,i)[7], c -> INT_CHAR(c) < 32)));
 false
@@ -179,7 +179,7 @@ gap> List([1..4], nr -> [ Name(PrimitiveGroup(11,nr)),
 >                         Size(Group(GeneratorsOfGroup(PrimitiveGroup(11,nr)))),
 >                         Transitivity(PrimitiveGroup(11,nr),[1..11]) ]);
 [ [ "C(11)", 11, 1 ], [ "D(2*11)", 22, 1 ], [ "11:5", 55, 1 ], 
-  [ "AGL(1, 11)", 110, 2 ] ]
+  [ "AGL(1,11)", 110, 2 ] ]
 
 # PGPrime stops short of degrees 2 and 3, where AGL(1,p) is all of Sym(p): the
 # library names those S(2), A(3) and S(3), and PGPrime would call them C(2),
@@ -225,9 +225,9 @@ Error, PGOnSetsGroup: PSL is not 3-homogeneous on 14 points
 gap> PRIMGrp(13,7){[6,7,9]};
 [ 2, "PSL(3,3)", "psl" ]
 gap> PRIMGrp(170,4){[6,7]};
-[ 3, "PSL(2, 13^2).2_3" ]
+[ 3, "PSL(2,13^2).2_3" ]
 gap> PRIMGrp(170,4)[9];
-[ "PSL", 2, 169, [ [ 1, 1 ] ], "PSL(2, 13^2).2_3" ]
+[ "PSL", 2, 169, [ [ 1, 1 ] ], "PSL(2,13^2).2_3" ]
 gap> List([[13,7],[170,4]],
 >         p -> Size(Group(GeneratorsOfGroup(PrimitiveGroup(p[1],p[2])))));
 [ 5616, 4826640 ]
@@ -257,10 +257,10 @@ gap> it := PrimitiveGroupsIterator(NrMovedPoints, 5);;
 gap> NextIterator(it);
 C(5)
 gap> List(it);
-[ D(2*5), AGL(1, 5), A(5), S(5) ]
+[ D(2*5), AGL(1,5), A(5), S(5) ]
 gap> copy := ShallowCopy(it);;
 gap> [ NextIterator(copy), NextIterator(copy) ];
-[ D(2*5), AGL(1, 5) ]
+[ D(2*5), AGL(1,5) ]
 gap> NextIterator(it);
 D(2*5)
 gap> List(PrimitiveGroupsIterator(NrMovedPoints, 5, IsSolvable, false));
