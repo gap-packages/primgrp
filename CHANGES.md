@@ -1,7 +1,10 @@
 # CHANGES to the 'primgrp' GAP package
 
-## Unreleased
+## unreleased
 
+  - Drop the space after commas in group names, so e.g. `PSL(2, 25).2_3`
+    is now `PSL(2,25).2_3`, as `PGL(2,25)` already was; this renames 2149
+    groups
   - Add `data/primid.g`, cycle types that tell library groups apart, which
     `PrimitiveIdentification` uses to rule out candidates, and
     `dev/primid-invariants.g`, which computes it

@@ -83,9 +83,9 @@
 ##  system, into this package in 2017.
 ##  <P/>
 ##  Not all groups are named, and the names follow no single convention.
-##  Many are ATLAS notation, such as <C>L(2, 7)</C> or <C>M(11)</C>, but
-##  others name a classical group directly, such as <C>PSL(2, 7)</C>,
-##  <C>PGL(2, 5)</C> or <C>AGL(1, 5)</C>, and the alternating and symmetric
+##  Many are ATLAS notation, such as <C>L(2,7)</C> or <C>M(11)</C>, but
+##  others name a classical group directly, such as <C>PSL(2,7)</C>,
+##  <C>PGL(2,5)</C> or <C>AGL(1,5)</C>, and the alternating and symmetric
 ##  groups appear both as <C>A(5)</C>, <C>S(5)</C> and as <C>Alt(5)</C>,
 ##  <C>Sym(5)</C>.
 ##  Names need not be unique.
@@ -194,9 +194,9 @@ DeclareGlobalFunction("PrimitiveGroupsAvailable");
 ##  gap> PrimitiveGroup(25,19);
 ##  5^2:((Q(8):3)'4)
 ##  gap> PrimitiveGroup(25,20);
-##  ASL(2, 5)
+##  ASL(2,5)
 ##  gap> PrimitiveGroup(25,22);
-##  AGL(2, 5)
+##  AGL(2,5)
 ##  gap> PrimitiveGroup(25,23);
 ##  (A(5) x A(5)):2
 ##  ]]></Example>
