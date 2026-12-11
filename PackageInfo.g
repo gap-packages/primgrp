@@ -9,8 +9,8 @@ SetPackageInfo( rec(
 
 PackageName := "PrimGrp",
 Subtitle := "GAP Primitive Permutation Groups Library",
-Version := "5.0.0",
-Date := "10/12/2026",
+Version := "5.0.1",
+Date := "11/12/2026",
 License := "GPL-2.0-or-later",
 
 PackageWWWHome :=
