@@ -49,7 +49,7 @@ end);
 ##  on which primitive root PrimitiveRootMod happens to return.
 ##
 ##  The names are the ones the library already uses at these degrees: C(p) for
-##  the translations alone, D(2*p) when d = 2, AGL(1, p) when d = p-1, and p:d
+##  the translations alone, D(2*p) when d = 2, AGL(1,p) when d = p-1, and p:d
 ##  otherwise.
 ##
 BindGlobal("PGPrime",function(d)

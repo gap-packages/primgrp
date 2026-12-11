@@ -16,9 +16,9 @@ gap> NrPrimitiveGroups(25);
 gap> PrimitiveGroup(25,19);
 5^2:((Q(8):3)'4)
 gap> PrimitiveGroup(25,20);
-ASL(2, 5)
+ASL(2,5)
 gap> PrimitiveGroup(25,22);
-AGL(2, 5)
+AGL(2,5)
 gap> PrimitiveGroup(25,23);
 (A(5) x A(5)):2
 

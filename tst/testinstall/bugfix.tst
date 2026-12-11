@@ -43,7 +43,7 @@ gap> G := PrimitiveGroup(1600,19);
 PSU(3,4):4
 
 # not really a bug, but: ensure consisting naming for O+(8,2) and friends;
-# PrimitiveGroup(960,7) used to have the name "OPlus(8, 2)"
+# PrimitiveGroup(960,7) used to have the name "OPlus(8,2)"
 gap> degs := [ 119, 120, 135, 136, 765, 960, 1071, 1120, 1575, 1632 ];;
 gap> AllPrimitiveGroups(NrMovedPoints, degs, Size, Size(SO(+1,8,2)));
 [ PSO+(8,2), PSO+(8,2), PSO+(8,2), POmega+(8,2):2, POmega+(8,2):2 ]
@@ -105,8 +105,8 @@ gap> ForAll([[3159,3],[3240,9],[3280,1],[3321,14],
 >           p -> flat(soc(p)) = PRIMGrp(p[1],p[2])[8]);
 true
 
-# PrimitiveGroup(1057,1) and (1057,2) were named PSL(2, 32) and
-# PSigmaL(2, 32), contradicting field 8 of the very same entries, which gives
+# PrimitiveGroup(1057,1) and (1057,2) were named PSL(2,32) and
+# PSigmaL(2,32), contradicting field 8 of the very same entries, which gives
 # the socle as L(3,32).  |PSL(2,32)| is 32736; these groups have order
 # 1098404364288.  The degree settles it too: 1057 = (32^3-1)/(32-1), the
 # points of PG(2,32), where PSL(2,32) acts on 33.
