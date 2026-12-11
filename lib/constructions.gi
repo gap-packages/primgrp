@@ -72,7 +72,7 @@ BindGlobal("PGPrime",function(d)
       if d = 2 then
         name:=Concatenation("D(2*",String(deg),")");
       elif d = deg-1 then
-        name:=Concatenation("AGL(1, ",String(deg),")");
+        name:=Concatenation("AGL(1,",String(deg),")");
       else
         name:=Concatenation(String(deg),":",String(d));
       fi;
