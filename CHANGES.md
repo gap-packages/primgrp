@@ -1,5 +1,11 @@
 # CHANGES to the 'primgrp' GAP package
 
+## unreleased
+
+  - Drop the space after commas in group names, so e.g. `PSL(2, 25).2_3`
+    is now `PSL(2,25).2_3`, as `PGL(2,25)` already was; this renames 2149
+    groups
+
 ## 5.0.0 (2026-12-10)
 
 ### Breaking changes
