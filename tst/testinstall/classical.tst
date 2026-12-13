@@ -28,6 +28,14 @@ gap> act := PRIMGRP_ClassicalAction(["2A",[2,3],1], ["nondegenerate",1]);;
 gap> IsSSortedList(act.keys) and act.keys = List(act.pts, v -> NumberFFVector(v, 9));
 true
 
+# Over a field of more than 256 elements the vectors are not compressed, and
+# the keys come from a table instead of NumberFFVector.
+gap> act := PRIMGRP_ClassicalAction(["L",[2,343],1], ["spaces",1]);;
+gap> act.n;
+344
+gap> IsSSortedList(act.keys) and act.keys = List(act.pts, v -> NumberFFVector(v, 343));
+true
+
 # GAP may give its groups other forms; that renumbers the points, but the
 # entries still name their groups.  build is an entry's group on the points
 # of act.

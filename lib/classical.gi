@@ -377,6 +377,51 @@ end);
 
 #############################################################################
 ##
+#F  PRIMGRP_ClassicalKeyFunction( <F> ) . . . . . . . . . the key of a vector
+##
+##  Return the function v -> NumberFFVector(v,Size(<F>)) on vectors over <F>.
+##  Compressed vectors, over at most 256 elements, have a kernel method.  The
+##  library method for the others looks each coordinate up in
+##  EnumeratorSorted(<F>), which in a fresh session takes 0.7 s to build for
+##  GF(6561).  Here their digits, the positions of the coordinates among the
+##  sorted elements of <F>, come from a table indexed by the discrete
+##  logarithm.
+##
+BindGlobal("PRIMGRP_ClassicalKeyFunction",function(F)
+  local Q,one,els,z,zero,digit,i;
+  Q:=Size(F);
+  one:=ImmutableVector(F,[One(F)]);
+  if IsGF2VectorRep(one) or Is8BitVectorRep(one) then
+    return v->NumberFFVector(v,Q);
+  fi;
+
+  els:=AsSSortedList(F);
+  z:=PrimitiveRoot(F);
+  digit:=[];
+  for i in [1..Q] do
+    if IsZero(els[i]) then
+      zero:=i-1;
+    else
+      digit[LogFFE(els[i],z)+1]:=i-1;
+    fi;
+  od;
+
+  return function(v)
+    local k,x;
+    k:=0;
+    for x in v do
+      if IsZero(x) then
+        k:=k*Q+zero;
+      else
+        k:=k*Q+digit[LogFFE(x,z)+1];
+      fi;
+    od;
+    return k;
+  end;
+end);
+
+#############################################################################
+##
 #F  PRIMGRP_ClassicalAction( <socle>, <variety> ) . . . . the socle, on points
 #F  PRIMGRP_ClassicalActionOn( <cm>, <variety> )
 ##
@@ -393,16 +438,16 @@ end);
 ##  share their points.
 ##
 BindGlobal("PRIMGRP_ClassicalActionOn",function(cm,variety)
-  local var,F,Q,mats,rows,keys,known,imgs,first,last,front,
+  local var,F,key,mats,rows,keys,known,imgs,first,last,front,
         i,v,k,n,pos,pts,gens,L,g,r;
   var:=PRIMGRP_ClassicalVariety(cm,variety);
   F:=cm.F;
-  Q:=cm.Q;
+  key:=PRIMGRP_ClassicalKeyFunction(F);
   mats:=List(cm.gens,g->ImmutableMatrix(F,var.rep(g)));
 
   v:=NormedRowVector(var.seed);
   rows:=[v];
-  keys:=[NumberFFVector(v,Q)];
+  keys:=[key(v)];
   known:=[keys[1]];
   imgs:=List(mats,m->[]);
   first:=1;
@@ -412,7 +457,7 @@ BindGlobal("PRIMGRP_ClassicalActionOn",function(cm,variety)
     for i in [1..Length(mats)] do
       for v in front*mats[i] do
         v:=NormedRowVector(v);
-        k:=NumberFFVector(v,Q);
+        k:=key(v);
         Add(imgs[i],k);
         if not k in known then
           AddSet(known,k);
@@ -439,7 +484,7 @@ BindGlobal("PRIMGRP_ClassicalActionOn",function(cm,variety)
     Add(gens,PermList(L));
   od;
 
-  r:=rec(cm:=cm, n:=n, keys:=known, pts:=ImmutableMatrix(F,pts),
+  r:=rec(cm:=cm, n:=n, key:=key, keys:=known, pts:=ImmutableMatrix(F,pts),
          socle:=gens, delta:=ImmutableMatrix(F,var.rep(cm.delta)),
          gamma:=var.gamma, frob:=fail, auts:=[], deltaperm:=fail,
          phiperm:=fail, gammaperm:=fail);
@@ -489,10 +534,8 @@ BindGlobal("PRIMGRP_ClassicalPosition",function(act,k)
 end);
 
 BindGlobal("PRIMGRP_ClassicalMatrixPerm",function(act,M)
-  local Q;
-  Q:=act.cm.Q;
   return PermList(List(act.pts*M,
-    v->PRIMGRP_ClassicalPosition(act,NumberFFVector(NormedRowVector(v),Q))));
+    v->PRIMGRP_ClassicalPosition(act,act.key(NormedRowVector(v)))));
 end);
 
 BindGlobal("PRIMGRP_ClassicalFrobenius",function(act)
