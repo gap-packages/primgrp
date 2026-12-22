@@ -106,13 +106,13 @@
 ## 4.0.1 (2025-09-24)
 
   - Add `PrimitiveGroupsAvailable` to the manual (it has been around
-    for a long time but we forget to link it up there)
+    for a long time but we forgot to link it up there)
   - Fix `PrimitiveGroupsAvailable` for degree 4096 to 8191 to return `false`
     if the extra data set is not installed
 
 ## 4.0.0 (2024-12-06)
 
-  - Add support the primitive groups of degree 4096 to 8191; these
+  - Add support for the primitive groups of degree 4096 to 8191; these
     must be downloaded separately, see README.md for details
   - Add Jesse Lansdown as package author
   - Stop using `InstallValue`
