@@ -103,7 +103,7 @@ Persons := [
     IsAuthor      := true,
     IsMaintainer  := false,
     Email         := "colva.roney-dougal@st-andrews.ac.uk",
-    WWWHome       := "http://www-groups.mcs.st-and.ac.uk/~colva/",
+    WWWHome       := "https://www.st-andrews.ac.uk/mathematics-statistics/people/cmr1/",
     PostalAddress := Concatenation( [
                      "School of Mathematics and Statistics\n",
                      "University of St Andrews\n",
@@ -193,7 +193,7 @@ AutoDoc := rec(
             The conversion of the &GAP; database of primitive permutation groups to
             a separate &GAP; package has been supported by the EPSRC Collaborative
             Computational Project EP/M022641/1 CoDiMa (CCP in the area of Computational
-            Discrete Mathematics), <URL>https://www.codima.ac.uk/</URL>.""",
+            Discrete Mathematics), <URL>https://archive.cs.st-andrews.ac.uk/codima/</URL>.""",
     ),
     entities := rec(
         primgrp := "<Package>PrimGrp</Package>",
