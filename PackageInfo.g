@@ -151,6 +151,7 @@ Dependencies := rec(
   GAP := ">= 4.16.1",
   NeededOtherPackages := [],
   SuggestedOtherPackages := [],
+  TestPackages := [ [ "SmallGrp", ">= 1.0" ], [ "TransGrp", ">= 1.0" ] ],
   ExternalConditions := []
                       
 ),
